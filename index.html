@@ -1,0 +1,983 @@
+<!doctype html>
+<html lang="ms">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Great+Vibes&display=swap" rel="stylesheet" />
+    <title>Reserved for Nur Alia Atirah — Bouquet Dari Code</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0; background: #000; color: #f2f2f2;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        overflow: hidden;
+      }
+      .app { height: 100dvh; display: grid; grid-template-rows: auto 50dvh minmax(0, 1fr); background: #000; }
+
+      /* ---------- dedikasi romantik ---------- */
+      .dedication {
+        text-align: center; padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 2px;
+        animation: dedication-in 1.4s ease-out both;
+      }
+      @keyframes dedication-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+      .dedication .for {
+        margin: 0; font-family: "Cormorant Garamond", Georgia, serif;
+        font-style: italic; font-weight: 500;
+        font-size: clamp(17px, 4.6vw, 21px); letter-spacing: .14em; color: #c99bab;
+      }
+      .dedication h1 {
+        margin: 0; font-family: "Great Vibes", "Snell Roundhand", "Brush Script MT", cursive;
+        font-weight: 400; font-size: clamp(42px, 11.5vw, 64px); line-height: 1.18;
+        color: #f8c3d4; text-shadow: 0 0 22px rgba(242, 124, 167, .38), 0 2px 10px rgba(0,0,0,.8);
+        white-space: nowrap;
+      }
+      .dedication h1 .heart {
+        font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-weight: 600;
+        font-size: .52em; color: #f27ca7; letter-spacing: .02em; margin-left: .14em;
+        vertical-align: .18em;
+      }
+      .flourish { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 2px; }
+      .flourish span { display: block; width: 72px; height: 1px; background: linear-gradient(to right, transparent, #7c4359); }
+      .flourish span:last-child { background: linear-gradient(to left, transparent, #7c4359); }
+      .flourish i { width: 5px; height: 5px; background: #d94f86; transform: rotate(45deg); flex: none; }
+
+      /* ---------- pentas bouquet ---------- */
+      .stage { position: relative; min-height: 0; background: #000; overflow: hidden; }
+      canvas#scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+      canvas#scene:active { cursor: grabbing; }
+      .count {
+        position: absolute; top: 12px; left: 16px; pointer-events: none;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 11px; color: #6e5a63; letter-spacing: .02em;
+      }
+      .count b { color: #b98a9c; font-weight: 500; }
+      .controls {
+        position: absolute; left: 14px; right: 14px; bottom: 8px;
+        display: flex; align-items: center; gap: 8px;
+      }
+      .hint { flex: 1; min-width: 0; font-size: 11.5px; line-height: 1.45; color: #6e5a63; pointer-events: none; }
+      .hint b { color: #b98a9c; font-weight: 550; }
+      .btn {
+        appearance: none; border: 1px solid #33202a; background: rgba(12,6,10,.82);
+        color: #eecdd9; font: inherit; font-size: 13px; font-weight: 550;
+        min-height: 44px; padding: 9px 15px; border-radius: 999px;
+        display: inline-flex; align-items: center; gap: 7px; cursor: pointer; white-space: nowrap;
+      }
+      .btn:hover { background: #1c0f17; border-color: #54303f; }
+      .btn:focus-visible { outline: 2px solid #f27ca7; outline-offset: 2px; }
+      .btn svg { width: 14px; height: 14px; flex: none; }
+      .btn .rec-dot { width: 9px; height: 9px; border-radius: 50%; background: #d94f86; flex: none; }
+      .btn.recording .rec-dot { animation: pulse 1s infinite; }
+      @keyframes pulse { 50% { opacity: .25; } }
+      .btn[disabled] { opacity: .65; cursor: default; }
+
+      /* ---------- caption + code ---------- */
+      .side { display: flex; flex-direction: column; min-height: 0; background: #000; }
+      .caption {
+        flex: none; min-height: 34px; display: flex; align-items: center;
+        padding: 4px 16px 2px; font-size: clamp(12.5px, 3.4vw, 15px);
+        font-weight: 650; color: #f2f2f2; line-height: 1.3; letter-spacing: -.01em;
+      }
+      .panel { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #000; }
+      .code-scroll {
+        flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden;
+        padding: 8px 16px calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        scrollbar-width: none;
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 34px, #000 calc(100% - 18px), transparent 100%);
+                mask-image: linear-gradient(to bottom, transparent 0, #000 34px, #000 calc(100% - 18px), transparent 100%);
+      }
+      .code-scroll::-webkit-scrollbar { display: none; }
+      pre#code {
+        margin: 0;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+        font-size: clamp(11px, 2.9vw, 12.5px); line-height: 1.55; color: #cfcfcf;
+      }
+      .line { display: flex; }
+      .ln { flex: none; width: 34px; padding-right: 14px; text-align: right; color: #3a3a3a; user-select: none; }
+      .line.current { color: #e8e8e8; }
+      .src { min-width: 0; white-space: pre-wrap; overflow-wrap: break-word; }
+      .tok-k { color: #e07b39; }
+      .tok-n { color: #c9a86a; }
+      .tok-c { color: #666; }
+      .cursor {
+        display: inline-block; width: 7px; height: 14px; margin-left: 2px;
+        vertical-align: -2px; background: #fff; animation: blink 1.06s steps(1) infinite;
+      }
+      @keyframes blink { 50% { opacity: 0; } }
+
+      .toast {
+        position: fixed; left: 50%;
+        bottom: calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        transform: translate(-50%, 16px); background: #170c12; border: 1px solid #4a2439;
+        color: #f3cfdf; font-size: 13px; padding: 10px 16px; border-radius: 12px;
+        opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s;
+        z-index: 10; max-width: calc(100vw - 32px); text-align: center;
+      }
+      .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+      /* ---------- landscape / desktop: bouquet 60, code 40 ---------- */
+      @media (min-width: 720px) and (min-aspect-ratio: 21/20) {
+        .app { grid-template-rows: auto minmax(0, 1fr); grid-template-columns: 60vw 40vw; }
+        .dedication { grid-column: 1 / -1; padding-top: 18px; }
+        .dedication h1 { font-size: clamp(52px, 5.6vw, 76px); }
+        .stage { grid-column: 1; }
+        .side { grid-column: 2; padding-top: 4dvh; }
+        .caption { font-size: 16px; padding: 6px 22px 10px; min-height: 44px; }
+        .code-scroll { padding-left: 22px; padding-right: 18px; }
+        pre#code { font-size: clamp(11px, 1.35vw, 13px); }
+        .controls { left: 20px; right: 20px; bottom: 14px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .cursor, .btn.recording .rec-dot, .dedication { animation: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <header class="dedication">
+        <p class="for">Reserved for,</p>
+        <h1>Nur Alia Atirah <span class="heart">&lt;3</span></h1>
+        <div class="flourish" aria-hidden="true"><span></span><i></i><span></span></div>
+      </header>
+      <section class="stage" aria-label="Bouquet bunga point cloud">
+        <canvas id="scene" role="img" aria-label="Bouquet ros dusty-pink dan lily pink dalam kertas pembalut merah jambu dengan reben pucat dan rama-rama biru, dibina seluruhnya dari titik matematik. Seret untuk pusingkan."></canvas>
+        <div class="controls">
+          <span class="hint"><b id="point-count">…</b> titik · 0 gambar<br />seret untuk pusing</span>
+          <button class="btn" id="replay" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.3"/><path d="M3 4v5h5"/></svg>
+            Ulang
+          </button>
+          <button class="btn" id="record" type="button">
+            <span class="rec-dot" aria-hidden="true"></span>
+            <span id="record-label">Rakam video</span>
+          </button>
+        </div>
+      </section>
+
+      <div class="side">
+        <p class="caption">digital flowers that never wilt — built purely out of code</p>
+        <section class="panel" aria-label="Code Python yang membina bouquet">
+          <div class="code-scroll" id="code-scroll">
+            <pre id="code" aria-hidden="true"></pre>
+          </div>
+        </section>
+      </div>
+    </main>
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+      "use strict";
+      /* =====================================================================
+         Bouquet dari code — swarm spec 20 Dec 2026
+         1 head + 4 pekerja: matematik kelopak / warna & cahaya /
+         animasi & panel code / QA. Dunia y-up, +z ke kamera,
+         x,z ±2.85, y -4.30…2.60. Tiada gambar, font atau CDN luar.
+         ===================================================================== */
+      const GOLDEN = 2.399963, TAU = Math.PI * 2;
+      const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const smoothstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+      const smoother = (t) => { t = clamp(t, 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
+      const rad = (d) => d * Math.PI / 180;
+
+      let _s = 20261220;
+      const rand = () => {
+        _s |= 0; _s = (_s + 0x6D2B79F5) | 0;
+        let t = Math.imul(_s ^ (_s >>> 15), 1 | _s);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+
+      /* ---------- warna sumber (disampel dari frame rujukan) ---------- */
+      const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+      const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+      const C = {
+        roseLight: hex("#C4838F"), roseMid: hex("#9A5A68"), roseDark: hex("#5E2E3B"), roseCore: hex("#3E1E28"),
+        lilyPink: hex("#D94F86"), lilyHi: hex("#F27CA7"), lilyWhite: hex("#FFF0F3"), lilyEdge: hex("#8E1F4F"),
+        lilySpot: hex("#6E1238"), cream: hex("#F2E3B8"),
+        anther: hex("#D96A1E"), antherHi: hex("#F08A2E"), filament: hex("#F3D9C8"),
+        paperLight: hex("#FFE2E8"), paperDark: hex("#8A4A5E"), paperMid: hex("#C98A9C"),
+        ribbon: hex("#F7EEF0"), ribbonShade: hex("#B9A3AC"),
+        beige: hex("#B8A888"), leaf: hex("#4A6B3A")
+      };
+      // cahaya kiri-atas-depan
+      const L = (() => { const v = [-0.45, 0.75, 0.65], n = Math.hypot(v[0], v[1], v[2]); return v.map((x) => x / n); })();
+
+      function shadeColor(col, nx, ny, nz, z, bright) {
+        const nl = Math.hypot(nx, ny, nz) || 1;
+        const d = Math.max((nx * L[0] + ny * L[1] + nz * L[2]) / nl, 0);
+        let m = (0.52 + 0.46 * Math.pow(d, 1.15)) * (bright || 1);
+        const depth01 = clamp((z + 2.85) / 5.7, 0, 1);
+        m *= lerp(0.74, 1.0, depth01);                       // depth cue
+        m *= 0.94 + 0.12 * rand();                           // jitter anyaman
+        let c = [col[0] * m, col[1] * m, col[2] * m];
+        if (depth01 < 0.45) c = mix(c, [138, 107, 115], (0.45 - depth01) * 0.35); // belakang nyahtepu
+        return "rgb(" + clamp(Math.round(c[0]), 0, 255) + "," + clamp(Math.round(c[1]), 0, 255) + "," + clamp(Math.round(c[2]), 0, 255) + ")";
+      }
+
+      /* ---------- simpanan titik + susunan pemasangan ---------- */
+      const points = [];
+      function addPoint(x, y, z, col, order, size, n, bright) {
+        const h = rand();
+        // cangkerang taburan: habuk di sekeliling sasaran, bias ke atas
+        const th = rand() * TAU, ph = Math.acos(2 * rand() - 1);
+        const rr = 1.1 + 2.3 * Math.pow(rand(), 0.7);
+        points.push({
+          x: x, y: y, z: z,
+          sx: x + Math.sin(ph) * Math.cos(th) * rr,
+          sy: y + Math.cos(ph) * rr * 0.8 + 0.35,
+          sz: z + Math.sin(ph) * Math.sin(th) * rr * 0.6,
+          c: shadeColor(col, n ? n[0] : 0, n ? n[1] : 0.6, n ? n[2] : 0.8, z, bright),
+          size: (size || 1) * (0.92 + rand() * 0.18),
+          start: 0.15 + clamp(order, 0, 1) * 2.05 + (h - 0.5) * 0.12,
+          dur: 0.95 + 0.35 * rand(), seed: h,
+          arc: (rand() - 0.5) * 0.7,
+          _x: 0, _y: 0, _z: 0, _s: 2, _g: 0
+        });
+      }
+
+      /* ---------- rangka bunga: paksi tempatan y = arah keluar ---------- */
+      const norm3 = (v) => { const n = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / n, v[1] / n, v[2] / n]; };
+      const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+      function flowerFrame(center, axis, spin) {
+        const A = norm3(axis);
+        let T = cross(A, [0, 0, 1]);
+        if (Math.hypot(T[0], T[1], T[2]) < 0.1) T = cross(A, [1, 0, 0]);
+        T = norm3(T);
+        const B = cross(A, T);
+        const cs = Math.cos(spin), sn = Math.sin(spin);
+        const X = [T[0] * cs + B[0] * sn, T[1] * cs + B[1] * sn, T[2] * cs + B[2] * sn];
+        const Z = [-T[0] * sn + B[0] * cs, -T[1] * sn + B[1] * cs, -T[2] * sn + B[2] * cs];
+        return function (lx, ly, lz, col, order, size, ln, bright) {
+          const x = center[0] + lx * X[0] + ly * A[0] + lz * Z[0];
+          const y = center[1] + lx * X[1] + ly * A[1] + lz * Z[1];
+          const z = center[2] + lx * X[2] + ly * A[2] + lz * Z[2];
+          let n = null;
+          if (ln) n = [
+            ln[0] * X[0] + ln[1] * A[0] + ln[2] * Z[0],
+            ln[0] * X[1] + ln[1] * A[1] + ln[2] * Z[1],
+            ln[0] * X[2] + ln[1] * A[2] + ln[2] * Z[2]
+          ];
+          addPoint(x, y, z, col, order, size, n, bright);
+        };
+      }
+
+      /* =====================================================================
+         ROS — 17 kelopak golden angle, dalam ke luar
+         ===================================================================== */
+      function buildRose(center, axis, scale, spin, orderBase) {
+        const put = flowerFrame(center, axis, spin);
+        for (let k = 0; k < 17; k++) {
+          const q = k / 16;
+          const reach = 0.52 * (0.95 + 0.22 * q);
+          const span = (1.35 - 0.50 * q) * 0.60;
+          const lean = rad(3 + 62 * Math.pow(q, 1.15));
+          const ns = Math.round(8 + 6 * q), nu = Math.round(9 + 5 * q);
+          for (let is = 0; is < ns; is++) {
+            for (let iu = 0; iu < nu; iu++) {
+              if (rand() < 0.05) continue;
+              const s = clamp(0.25 + 0.75 * ((is + rand() * 0.9) / ns), 0.25, 1);
+              const u = clamp(((iu + rand() * 0.9) / nu) * 2 - 1, -1, 1);
+              const curl = 0.55 * q * smoothstep(0.62, 1, s);
+              const edge = 1 - 0.20 * Math.pow(Math.abs(u), 2.6);
+              const radius = 0.035 + 0.11 * q + reach * s * edge * Math.sin(lean) * (0.80 + 0.11 * curl)
+                           + 0.03 * u * u * (1 - 0.4 * q);
+              const height = reach * s * edge * Math.cos(lean) * (1 - 0.12 * q) - 0.09 * curl + 0.06 * (1 - q)
+                           + 0.05 * u * u * q;
+              const a = GOLDEN * k + u * span;
+              // ton: teras gelap -> dusty -> rim cerah di hujung kelopak luar
+              let tone = clamp(0.12 + 0.75 * smoothstep(0.3, 1, s) * (0.55 + 0.45 * q)
+                             + 0.10 * Math.sin(2.1 * k) - 0.16 * Math.pow(Math.abs(u), 3), 0, 1);
+              let col = tone < 0.45 ? mix(C.roseCore, C.roseMid, tone / 0.45)
+                                    : mix(C.roseMid, C.roseLight, (tone - 0.45) / 0.55);
+              col = mix(col, hex("#E3B3BC"), smoothstep(0.85, 1, s) * q * 0.45);
+              col = mix(col, C.roseDark, smoothstep(0.68, 1, Math.abs(u)) * 0.55 + (k % 2) * 0.10);   // garisan antara kelopak
+              put(radius * Math.cos(a) * scale, height * scale, radius * Math.sin(a) * scale,
+                  col, orderBase + 0.30 * q + 0.05 * s, 1.02,
+                  [Math.cos(a) * (0.25 + 0.55 * q), 1, Math.sin(a) * (0.25 + 0.55 * q)], 1.18);
+            }
+          }
+        }
+        // pusaran teras
+        for (let i = 0; i < 90; i++) {
+          const s = i / 90, a = s * TAU * 2.8;
+          const r = (0.13 * (1 - s) + 0.012) * scale;
+          const band = 0.5 + 0.5 * Math.sin(a + s * 8);
+          put(Math.cos(a) * r, (0.40 + s * 0.13) * scale, Math.sin(a) * r,
+              mix(C.roseDark, C.roseLight, band * 0.5), orderBase + 0.04, 0.95, [0, 1, 0], 1.05);
+        }
+      }
+
+      /* =====================================================================
+         LILY — 6 tepal melentik, tekak putih, jalur magenta, bintik,
+         stamen Bézier + anther oren
+         ===================================================================== */
+      function buildLily(center, axis, scale, spin, orderBase) {
+        const put = flowerFrame(center, axis, spin);
+        const L0 = 0.92;
+        for (let j = 0; j < 6; j++) {
+          const inner = j % 2 === 1;
+          const len = L0 * (inner ? 0.92 : 1), lift = inner ? 0.05 : 0;
+          const ang = j * Math.PI / 3;
+          const ca = Math.cos(ang), sa = Math.sin(ang);
+          const ns = 19, nu = 10;
+          for (let is = 0; is < ns; is++) {
+            for (let iu = 0; iu < nu; iu++) {
+              const s = clamp(is / (ns - 1) + (rand() - 0.5) * 0.025, 0, 1);
+              const u = clamp((iu / (nu - 1)) * 2 - 1 + (rand() - 0.5) * 0.09, -1, 1);
+              const r = len * (0.06 + 0.94 * Math.pow(s, 1.1));
+              const h = len * (0.62 * s - 0.88 * Math.pow(smoothstep(0.5, 1, s), 2)) + lift;
+              const halfW = 0.20 * len * Math.pow(Math.max(Math.sin(Math.PI * Math.pow(s, 0.8)), 0), 0.65)
+                          * (0.25 + 0.75 * smoothstep(0, 0.3, s));
+              const cup = len * (0.10 * Math.pow(Math.abs(u), 1.7) - 0.03 * (1 - Math.abs(u))) * (1 - 0.4 * s);
+              const wave = 0.035 * len * Math.sin(9 * s + 1.7 * j) * smoothstep(0.6, 1, s) * Math.pow(Math.abs(u), 3);
+              const t = u * halfW;
+              const rr = r - 0.35 * t * t / (r + 0.15);
+              let col = mix(C.lilyWhite, C.lilyPink, smoothstep(0.08, 0.55, Math.abs(u) + 0.22 * s));
+              col = mix(col, C.lilyHi, Math.pow(1 - Math.abs(u), 2) * smoothstep(0.25, 0.8, s) * 0.35);
+              col = mix(col, C.lilyEdge, smoothstep(0.72, 1, Math.abs(u)) * 0.65 + smoothstep(0.88, 1, s) * 0.35);
+              col = mix(col, C.cream, (1 - smoothstep(0, 0.18, s)) * 0.6);
+              if (s > 0.18 && s < 0.62 && Math.abs(u) < 0.55 && rand() < 0.13 * (1 - s)) col = mix(col, C.lilySpot, 0.8);
+              put((rr * ca - t * sa) * scale, (h + cup + wave) * scale, (rr * sa + t * ca) * scale,
+                  col, orderBase + 0.28 * s, 1.05, [ca * 0.4, 1, sa * 0.4], 1.12);
+            }
+          }
+        }
+        // stamen x6 + pistil
+        const bez = (p, t) => [
+          (1 - t) * (1 - t) * p[0][0] + 2 * (1 - t) * t * p[1][0] + t * t * p[2][0],
+          (1 - t) * (1 - t) * p[0][1] + 2 * (1 - t) * t * p[1][1] + t * t * p[2][1]
+        ];
+        for (let j = 0; j < 6; j++) {
+          const ang = j * Math.PI / 3 + Math.PI / 6 + (rand() - 0.5) * 0.2;
+          const ca = Math.cos(ang), sa = Math.sin(ang);
+          const P = [[0.05, 0.02], [0.18, 0.42], [0.38, 0.52]].map((p) => [p[0] * L0, p[1] * L0]);
+          for (let i = 0; i <= 11; i++) {
+            const p = bez(P, i / 11);
+            put(p[0] * ca * scale, p[1] * scale, p[0] * sa * scale, C.filament, 0.88 + 0.06 * (i / 11), 0.66, [0, 1, 0], 1.15);
+          }
+          const e = P[2];
+          for (let i = 0; i < 21; i++) {   // kapsul anther oren, condong
+            const a = (rand() - 0.5) * 0.13 * L0, b = (rand() - 0.5) * 0.04;
+            put((e[0] * ca - a * sa + b * ca) * scale, (e[1] + a * 0.5 + (rand() - 0.5) * 0.04) * scale,
+                (e[0] * sa + a * ca + b * sa) * scale,
+                mix(C.anther, C.antherHi, rand()), 0.95, 0.98, [0, 1, 0], 1.25);
+          }
+        }
+        const PP = [[0, 0.02], [0.08, 0.45], [0.30, 0.62]].map((p) => [p[0] * L0, p[1] * L0]);
+        for (let i = 0; i <= 12; i++) {
+          const p = bez(PP, i / 12);
+          put(p[0] * 0.4 * scale, p[1] * scale, p[0] * scale, C.filament, 0.92, 0.7, [0, 1, 0], 1.1);
+        }
+        for (let i = 0; i < 12; i++) {
+          put((0.11 + (rand() - 0.5) * 0.09) * scale, (0.57 + (rand() - 0.5) * 0.07) * scale,
+              (0.28 + (rand() - 0.5) * 0.09) * scale, C.cream, 0.97, 0.95, [0, 1, 0], 1.15);
+        }
+      }
+
+      /* =====================================================================
+         KERTAS PEMBALUT — kon 2 lapis, skirt flare, pinch, rim berombak
+         ===================================================================== */
+      const PROFILE = [[0, 0.16, -4.20], [0.08, 1.02, -3.55], [0.18, 0.62, -2.55], [0.38, 0.78, -1.85],
+                       [0.62, 1.35, -0.95], [0.78, 1.95, -0.25], [0.88, 2.38, 0.18], [0.96, 2.62, 0.42], [1, 2.70, 0.55]];
+      function profile(q) {
+        for (let i = 1; i < PROFILE.length; i++) {
+          if (q <= PROFILE[i][0]) {
+            const a = PROFILE[i - 1], b = PROFILE[i], t = (q - a[0]) / (b[0] - a[0]);
+            const e = t * t * (3 - 2 * t) * 0.35 + t * 0.65;
+            return [lerp(a[1], b[1], e), lerp(a[2], b[2], t)];
+          }
+        }
+        return [2.70, 0.55];
+      }
+      const angDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
+      function buildWrapping() {
+        const layers = [
+          { layer: 0, corners: 6, na: 232, nq: 72, keep: 0.72, q0: 0, dr: 0, lift: 0 },
+          { layer: 1, corners: 5, na: 170, nq: 30, keep: 0.50, q0: 0.60, dr: -0.10, lift: 0.14 }
+        ];
+        layers.forEach((Ly) => {
+          for (let ia = 0; ia < Ly.na; ia++) {
+            const a = (ia / Ly.na) * TAU + (rand() - 0.5) * 0.02;
+            const fold = Math.sin(a * Ly.corners + 3 + 1.4 * Ly.layer) + 0.5 * Math.sin(5 * a * Ly.corners + 2);
+            const wedge = 1 - Math.abs(((a * Ly.corners / TAU) % 1 + 1) % 1 * 2 - 1);
+            let paperPoint = 0;
+            for (let n = 0; n < 6; n++) paperPoint += Math.exp(-Math.pow(angDiff(a, 0.3 + n * Math.PI / 3 + Ly.layer * 0.5) / 0.28, 2));
+            for (let iq = 0; iq < Ly.nq; iq++) {
+              if (rand() > Ly.keep) continue;
+              const q = Ly.q0 + (1 - Ly.q0) * (iq / (Ly.nq - 1)) + (rand() - 0.5) * 0.008;
+              const pr = profile(clamp(q, 0, 1));
+              let r = pr[0] + Ly.dr, y = pr[1] + Ly.lift * smoothstep(0.7, 1, q);
+              const amp = 0.025 + 0.045 * smoothstep(0.65, 1, q) + 0.030 * smoothstep(0.20, 0, q);
+              r *= 1 + amp * fold * 0.55;
+              r -= 0.05 * Math.pow(1 - wedge, 3) * smoothstep(0.3, 1, q);
+              y += (0.16 * Math.sin(3 * a + 1.2) + 0.10 * Math.sin(6 * a - 0.7) + 0.05 * Math.sin(11 * a))
+                   * Math.pow(smoothstep(0.82, 1, q), 2)
+                 + 0.28 * paperPoint * smoothstep(0.90, 1, q) * (0.35 + 0.65 * (0.5 - 0.5 * Math.cos(a)))
+                 - 0.20 * Math.cos(a) * Math.pow(smoothstep(0.72, 1, q), 2);  // rim depan rendah, belakang tinggi
+              let tone = clamp(0.44 + 0.09 * fold + 0.24 * smoothstep(0.35, 1, q)
+                               - 0.45 * Math.exp(-Math.pow((q - 0.14) / 0.06, 2))
+                               - 0.20 * Math.pow(1 - wedge, 2) + (Ly.layer ? 0.15 : 0), 0, 1);
+              let col = mix(C.paperDark, C.paperLight, tone);
+              if (q > 0.975) col = mix(col, C.lilyWhite, 0.55);       // rim highlight
+              addPoint(r * Math.sin(a), y, r * Math.cos(a), col, 0.30 * q, 1.18,
+                       [Math.sin(a), 0.38 - q * 0.15, Math.cos(a)], 1.02);
+            }
+          }
+        });
+      }
+
+      /* =====================================================================
+         REBEN — band, simpulan, gelung bujur condong, ekor takuk V
+         ===================================================================== */
+      function buildRibbon() {
+        const cy = -2.62;
+        for (let ia = 0; ia < 84; ia++) {
+          const a = (ia / 84) * TAU;
+          for (let i = 0; i < 5; i++) {
+            const r = 0.66 + 0.02 * Math.sin(6 * a);
+            addPoint(r * Math.sin(a), cy - 0.13 + i * 0.065 + (rand() - 0.5) * 0.02, r * Math.cos(a),
+                     mix(C.ribbonShade, C.ribbon, 0.35 + 0.5 * Math.abs(Math.sin(a * 3))), 0.32, 1.1,
+                     [Math.sin(a), 0.2, Math.cos(a)], 1.05);
+          }
+        }
+        [-1, 1].forEach((side) => {
+          // gelung: jalur bujur condong ±25°
+          const cx = side * 0.50, cyy = -2.46, cz = 0.70, tilt = -side * rad(25);
+          for (let i = 0; i < 44; i++) {
+            const th = (i / 44) * TAU;
+            for (let w = 0; w < 6; w++) {
+              const f = 1 - w * 0.085;
+              const ex = Math.cos(th) * 0.46 * f, ey = Math.sin(th) * 0.23 * f;
+              const x = cx + ex * Math.cos(tilt) - ey * Math.sin(tilt);
+              const y = cyy + ex * Math.sin(tilt) + ey * Math.cos(tilt);
+              const z = cz + Math.sin(th) * 0.05 + (1 - f) * 0.25 + Math.cos(th * 2) * 0.04;
+              const col = mix(C.ribbonShade, C.ribbon, clamp(0.35 + 0.6 * (0.5 + 0.5 * Math.sin(th + 0.8)) - w * 0.07, 0, 1));
+              addPoint(x + (rand() - 0.5) * 0.02, y + (rand() - 0.5) * 0.02, z, col, 0.36, 1.12, [-0.2, 0.5, 1], 1.08);
+            }
+          }
+          // bayang dalam gelung
+          for (let i = 0; i < 60; i++) {
+            const th = rand() * TAU, rr = Math.sqrt(rand()) * 0.55;
+            addPoint(cx + Math.cos(th) * 0.40 * rr, cyy + Math.sin(th) * 0.18 * rr, cz - 0.06,
+                     C.paperDark, 0.35, 1.0, [0, 0.2, 1], 0.8);
+          }
+          // ekor berjuntai
+          for (let i = 0; i < 30; i++) {
+            const t = i / 29;
+            for (let w = 0; w < 6; w++) {
+              const v = (w / 5) * 2 - 1;
+              if (t > 0.92 && Math.abs(v) < 0.45) continue;          // takuk V
+              const x = side * (0.12 + 0.30 * t + 0.10 * Math.sin(Math.PI * t)) + v * 0.105;
+              const y = -2.72 - 0.88 * t + 0.12 * t * t + Math.abs(v) * 0.03;
+              const z = 0.72 - 0.10 * t + 0.08 * Math.sin(5 * t) - 0.05 * v * v + t * t * 0.35;
+              const col = mix(C.ribbonShade, C.ribbon, clamp(0.75 - 0.35 * t + 0.25 * (1 - Math.abs(v)), 0, 1));
+              addPoint(x + (rand() - 0.5) * 0.02, y + (rand() - 0.5) * 0.02, z, col, 0.40 + 0.05 * t, 1.12, [-0.2, 0.4, 1], 1.06);
+            }
+          }
+        });
+        for (let i = 0; i < 150; i++) {   // simpulan
+          const th = rand() * TAU, rr = Math.sqrt(rand());
+          addPoint(Math.cos(th) * rr * 0.20, cy + 0.06 + Math.sin(th) * rr * 0.16,
+                   0.78 + (1 - rr) * 0.10, mix(C.ribbonShade, C.ribbon, 0.4 + rand() * 0.6),
+                   0.42, 1.1, [-0.2, 0.5, 1], 1.1);
+        }
+      }
+
+      /* ---------- pengisi: baby's breath krim + daun jarang ---------- */
+      function buildFiller(cx, cy, cz) {
+        for (let i = 0; i < 150; i++) {
+          const a = rand() * TAU, r = Math.pow(rand(), 0.6) * 0.34;
+          addPoint(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.8, cz + (rand() - 0.5) * 0.3,
+                   rand() < 0.35 ? C.beige : C.cream, 0.80, 0.72, [0, 0.7, 0.7], 1.05);
+        }
+        for (let i = 0; i < 46; i++) {
+          const s = rand(), a = Math.atan2(cx, 1) + (rand() - 0.5) * 0.7;
+          addPoint(cx + Math.sin(a) * s * 0.55 + (rand() - 0.5) * 0.12,
+                   cy - 0.15 + s * 0.3 + (rand() - 0.5) * 0.1, cz - 0.18 - s * 0.1,
+                   C.leaf, 0.62, 0.95, [0, 0.6, 0.6], 0.9);
+        }
+      }
+
+      /* =====================================================================
+         SUSUNAN — kubah (0,0.55,0): 8 lily + 12 ros
+         ===================================================================== */
+      buildWrapping();
+      buildRibbon();
+      const LILIES = [[-38,18,1.0],[28,8,1.05],[-5,42,0.95],[62,30,0.9],[-72,34,0.9],[8,68,0.85],[150,25,0.9],[-155,40,0.85]];
+      const ROSES = [[-12,12,1.0],[48,14,0.95],[-58,6,0.95],[18,34,0.9],[-30,52,0.9],[78,48,0.85],
+                     [-95,22,0.9],[105,12,0.9],[140,45,0.85],[-130,18,0.9],[180,30,0.9],[-8,82,0.8]];
+      function domePlace(azD, elD, proud) {
+        const az = rad(azD), el = rad(elD);
+        const dir = [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)];
+        const center = [1.98 * dir[0] + proud * dir[0], 0.74 + 1.34 * dir[1] + proud * dir[1], 1.98 * dir[2] + proud * dir[2]];
+        return { dir: dir, center: center };
+      }
+      // pangkal kubah gelap — bunga duduk dalam kertas, tiada jurang hitam
+      for (let i = 0; i < 1500; i++) {
+        const az = rand() * TAU, el = Math.pow(rand(), 1.4) * 0.85;
+        const r = 2.02 * Math.cos(el) * (0.92 + rand() * 0.1);
+        const col = rand() < 0.22 ? C.leaf : rand() < 0.5 ? C.roseDark : mix(C.roseDark, C.paperDark, rand());
+        addPoint(r * Math.sin(az), 0.42 + 1.25 * Math.sin(el) + (rand() - 0.5) * 0.12, r * Math.cos(az),
+                 col, 0.46, 1.05, [Math.sin(az), 0.7, Math.cos(az)], 0.92);
+      }
+      ROSES.forEach((f, i) => {
+        const p = domePlace(f[0], f[1], 0);
+        buildRose(p.center, [p.dir[0], p.dir[1] + 0.35, p.dir[2]], f[2] * 1.22, GOLDEN * i, 0.35 + (rand() - 0.5) * 0.08);
+      });
+      LILIES.forEach((f, i) => {
+        const p = domePlace(f[0], f[1], 0.18);
+        buildLily(p.center, [p.dir[0] * 1.15, p.dir[1] * 1.15 + 0.15, p.dir[2] * 1.15], f[2] * 1.06, GOLDEN * (i + 4), 0.55 + (rand() - 0.5) * 0.06);
+      });
+      [[-1.55, 1.45, 1.15], [1.6, 1.65, 1.0], [-0.2, 2.55, 0.9], [0.95, 1.05, 1.85], [-1.05, 1.0, 1.8], [0.15, 1.8, 2.0]]
+        .forEach((p) => buildFiller(p[0], p[1], p[2]));
+
+      document.getElementById("point-count").textContent = points.length.toLocaleString("ms-MY");
+
+      /* ---------- rama-rama biru + kilauan ---------- */
+      const butterfly = [];
+      [-1, 1].forEach((side) => {
+        for (let iu = 0; iu <= 13; iu++) {
+          for (let iv = 0; iv <= 9; iv++) {
+            const u = iu / 13, v = (iv / 9) * 2 - 1;
+            const wp = Math.pow(Math.sin(Math.PI * (0.08 + 0.86 * u)), 0.7);
+            if (Math.abs(v) > wp + 0.1) continue;
+            let col = u < 0.5 ? mix(hex("#0B3D91"), hex("#1565D8"), u * 2)
+                              : mix(hex("#1565D8"), hex("#35C4E8"), (u - 0.5) * 2);
+            if (u > 0.88 || Math.abs(v) > 0.88) col = hex("#0B3D91");
+            if (rand() < 0.06) col = hex("#A6C9DF");
+            butterfly.push({ side: side, u: u, v: v * (v > 0 ? 1 : 0.8),
+              c: "rgb(" + col.map((x) => Math.round(clamp(x * 1.15, 0, 255))).join(",") + ")" });
+          }
+        }
+      });
+      const sparkles = [];
+      for (let i = 0; i < 70; i++) {
+        sparkles.push({ x: (rand() - 0.5) * 6.4, y: -1 + rand() * 4.4, z: -0.6 + rand() * 1.6,
+                        ph: rand() * TAU, sp: 1.2 + rand() * 2.2, big: rand() < 0.18 });
+      }
+      const trail = [];
+
+      /* =====================================================================
+         RENDER — titik segi empat, celah hitam, painter sort berbaldi
+         ===================================================================== */
+      const canvas = document.getElementById("scene");
+      const ctx = canvas.getContext("2d");
+      let W = 0, H = 0, DPR = 1;
+      function resize() {
+        const r = canvas.parentElement.getBoundingClientRect();
+        W = Math.max(50, r.width); H = Math.max(50, r.height);
+        DPR = Math.min(2, window.devicePixelRatio || 1);
+        canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+      }
+      new ResizeObserver(resize).observe(canvas.parentElement);
+      resize();
+
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let startAt = performance.now();
+      let userYaw = 0, userPitch = 0, targetYaw = 0, targetPitch = 0, userZoom = 1, manual = false;
+
+      let dragging = null;
+      canvas.addEventListener("pointerdown", (e) => { dragging = { x: e.clientX, y: e.clientY }; manual = true; canvas.setPointerCapture(e.pointerId); });
+      canvas.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        targetYaw = clamp(targetYaw + (e.clientX - dragging.x) * 0.006, -0.95, 0.95);
+        targetPitch = clamp(targetPitch + (e.clientY - dragging.y) * 0.004, -0.4, 0.4);
+        dragging = { x: e.clientX, y: e.clientY };
+      });
+      const endDrag = () => { dragging = null; };
+      canvas.addEventListener("pointerup", endDrag);
+      canvas.addEventListener("pointercancel", endDrag);
+      canvas.addEventListener("wheel", (e) => {
+        e.preventDefault(); manual = true;
+        userZoom = clamp(userZoom - e.deltaY * 0.0009, 0.8, 2.0);
+      }, { passive: false });
+
+      // gelung idle 18s: pegang -> zoom kubah -> pegang -> balik, tiada potongan keras
+      function idleCamera(t) {
+        if (reduced || manual) return { yaw: 0, pitch: 0, zoom: userZoom, focusY: -0.58, panX: 0, bob: 0, roll: 0 };
+        const lt = Math.max(0, t - 3.6) % 18;
+        const phi = TAU * lt / 18;
+        let zoom = 1, focusY = -0.58, panX = 0;
+        if (lt >= 3 && lt < 8) { const e = smoother((lt - 3) / 5); zoom = lerp(1, 2.05, e); focusY = lerp(-0.58, 1.15, e); }
+        else if (lt >= 8 && lt < 10) { zoom = 2.05; focusY = 1.15; panX = lerp(-0.14, 0.14, (lt - 8) / 2); }
+        else if (lt >= 10 && lt < 15) { const e = smoother((lt - 10) / 5); zoom = lerp(2.05, 1, e); focusY = lerp(1.15, -0.58, e); panX = lerp(0.14, 0, e); }
+        const zoomNorm = (zoom - 1) / 1.05;
+        return {
+          yaw: 0.32 * Math.sin(2 * phi) * (1 - 0.55 * zoomNorm) + 0.03 * Math.sin(2 * phi + 0.6),
+          pitch: 0.06 * Math.sin(2 * phi + 1.1),
+          zoom: zoom, focusY: focusY, panX: panX,
+          bob: 0.045 * Math.sin(3 * phi), roll: 0.021 * Math.sin(2 * phi + 2)
+        };
+      }
+
+      const BUCKETS = 170;
+      const buckets = [];
+      for (let i = 0; i < BUCKETS; i++) buckets.push([]);
+
+      function draw(now) {
+        const t = reduced ? 30 : (now - startAt) / 1000;
+        userYaw += (targetYaw - userYaw) * 0.08;
+        userPitch += (targetPitch - userPitch) * 0.08;
+        const cam = idleCamera(t);
+        const yaw = cam.yaw + userYaw - (reduced ? 0 : (1 - smoothstep(0, 3.4, t)) * 0.35);
+        const pitch = cam.pitch + userPitch + 0.04;
+        const base = Math.min(W / 6.7, Math.max(40, H - 58) / 7.7);
+        const scale = base * cam.zoom * (reduced ? 1 : lerp(0.94, 1, smoothstep(0, 3.4, t)));
+        const cx = W / 2 - cam.panX * scale, cy = cam.zoom > 1.02 ? H / 2 : (H - 50) / 2;
+        const cY = Math.cos(yaw), sY = Math.sin(yaw), cP = Math.cos(pitch), sP = Math.sin(pitch);
+        const cR = Math.cos(cam.roll), sR = Math.sin(cam.roll);
+        const F = 11;
+
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);      // hitam tulen, tiada vignette
+
+        const project = (x, y, z) => {
+          y = y - cam.focusY + cam.bob;
+          const x1 = x * cY + z * sY, z1 = -x * sY + z * cY;
+          const y2 = y * cP - z1 * sP, z2 = y * sP + z1 * cP;
+          const p = F / (F - z2);
+          const sx = x1 * scale * p, sy = -y2 * scale * p;
+          return [cx + sx * cR - sy * sR, cy + sx * sR + sy * cR, z2, p];
+        };
+
+        for (let i = 0; i < BUCKETS; i++) buckets[i].length = 0;
+        for (let i = 0; i < points.length; i++) {
+          const pt = points[i];
+          let x = pt.x, y = pt.y, z = pt.z;
+          pt._g = 0;
+          if (!reduced) {
+            const p = clamp((t - pt.start) / pt.dur, 0, 1);
+            if (p < 1) {
+              const e = 1 - Math.pow(1 - p, 3);                  // easeOutCubic
+              x = lerp(pt.sx, pt.x, e) + Math.sin(Math.PI * p) * pt.arc * 0.35;
+              y = lerp(pt.sy, pt.y, e) + Math.sin(Math.PI * p) * 0.18;
+              z = lerp(pt.sz, pt.z, e);
+              if (pt.seed > 0.88) pt._g = Math.exp(-Math.pow((p - 0.92) / 0.07, 2));
+            }
+          }
+          const s = project(x, y, z);
+          pt._x = s[0]; pt._y = s[1]; pt._z = s[2];
+          pt._s = Math.max(1.3, scale * 0.051 * pt.size * s[3]);
+          const b = clamp(Math.floor((s[2] + 5) / 10 * BUCKETS), 0, BUCKETS - 1);
+          buckets[b].push(pt);
+        }
+        for (let b = 0; b < BUCKETS; b++) {
+          const arr = buckets[b];
+          for (let i = 0; i < arr.length; i++) {
+            const pt = arr[i];
+            ctx.fillStyle = pt.c;
+            ctx.fillRect(pt._x - pt._s / 2, pt._y - pt._s / 2, pt._s, pt._s);
+          }
+        }
+        // kilauan mendarat + sparkle (additive)
+        ctx.globalCompositeOperation = "lighter";
+        if (!reduced && t < 4.5) {
+          ctx.fillStyle = "#ffe6ef";
+          for (let i = 0; i < points.length; i++) {
+            const pt = points[i];
+            if (pt._g > 0.25) { ctx.globalAlpha = pt._g * 0.8; const r = pt._s * 1.5; ctx.fillRect(pt._x - r / 2, pt._y - r / 2, r, r); }
+          }
+          ctx.globalAlpha = 1;
+        }
+        for (const d of sparkles) {
+          const tw = reduced ? 0.5 : 0.2 + 0.8 * Math.pow(Math.abs(Math.sin(t * d.sp + d.ph)), 3);
+          const s = project(d.x, d.y + (reduced ? 0 : Math.sin(t * 0.25 + d.ph) * 0.07), d.z);
+          ctx.globalAlpha = tw * 0.75;
+          ctx.fillStyle = d.big ? "#ffffff" : "#cfefff";
+          const r = d.big ? 2.2 : 1.4;
+          ctx.fillRect(s[0] - r / 2, s[1] - r / 2, r, r);
+          if (d.big && tw > 0.8) {
+            ctx.globalAlpha = (tw - 0.8) * 3;
+            ctx.fillRect(s[0] - 6, s[1] - 0.5, 12, 1); ctx.fillRect(s[0] - 0.5, s[1] - 6, 1, 12);
+          }
+        }
+        ctx.globalAlpha = 1;
+
+        /* rama-rama: orbit lissajous atas kubah, kepak berdenyut, jejak cyan */
+        const bt = reduced ? 6 : t;
+        if (bt > 1.2) {
+          const appear = reduced ? 1 : smoothstep(1.2, 2.4, t);
+          const bx = 1.12 + Math.sin(bt * 0.45) * 0.68;
+          const by = 2.62 + Math.sin(bt * 0.90 + 1.3) * 0.22;
+          const bz = 1.15 + Math.cos(bt * 0.45) * 0.5;
+          if (!reduced && (trail.length === 0 || t - trail[trail.length - 1].t > 0.035)) {
+            trail.push({ x: bx, y: by - 0.05, z: bz, t: t });
+            if (trail.length > 46) trail.shift();
+          }
+          for (let i = trail.length - 1; i >= 0; i--) {
+            const age = t - trail[i].t;
+            if (age > 1.5) { trail.splice(i, 1); continue; }
+            const s = project(trail[i].x, trail[i].y - age * 0.08, trail[i].z);
+            ctx.globalAlpha = 0.75 * Math.pow(1 - age / 1.5, 2) * appear;
+            ctx.fillStyle = age < 0.35 ? "#eaf7ff" : "#35c4e8";
+            const r = Math.max(1.2, scale * 0.028 * (1 - age / 2));
+            ctx.fillRect(s[0] - r / 2, s[1] - r / 2, r, r);
+          }
+          ctx.globalCompositeOperation = "source-over";
+          const burst = reduced ? 0.4 : (Math.sin(bt * TAU / 2.0) > -0.2 ? 1 : 0.25);
+          const flap = reduced ? 0.35 : Math.sin(bt * 44) * 0.8 * burst;
+          const bank = clamp(Math.cos(bt * 0.45) * 0.55, -0.6, 0.6);
+          ctx.globalAlpha = appear;
+          for (const w of butterfly) {
+            const span = 0.04 + w.u * 0.44;
+            const wx = w.side * span * (1 - 0.58 * Math.abs(flap));
+            const wy = w.v * 0.24 * (0.35 + w.u * 0.65) + w.u * 0.08 + Math.abs(span) * flap * 0.55;
+            const x = bx + wx * Math.cos(bank) - wy * Math.sin(bank) * 0.5;
+            const y = by + wy + wx * Math.sin(bank) * 0.4;
+            const s = project(x, y, bz + Math.abs(flap) * span * 0.5);
+            ctx.fillStyle = w.c;
+            const r = Math.max(1.3, scale * 0.038 * s[3]);
+            ctx.fillRect(s[0] - r / 2, s[1] - r / 2, r, r);
+          }
+          ctx.fillStyle = "#101c3d";
+          for (let i = 0; i < 8; i++) {
+            const s = project(bx, by + 0.13 - i * 0.038, bz + 0.03);
+            const r = Math.max(1.6, scale * 0.036 * s[3]);
+            ctx.fillRect(s[0] - r / 2, s[1] - r / 2, r, r);
+          }
+          ctx.globalAlpha = 1;
+        }
+        ctx.globalCompositeOperation = "source-over";
+        return t;
+      }
+
+      /* =====================================================================
+         CODE PYTHON MENAIP — baris 238+, jeda di sempadan baris/def
+         ===================================================================== */
+      const CODE_LINES = [
+        "GOLDEN = math.pi * (3.0 - math.sqrt(5.0))",
+        "def build_rose(pts, center, axis, scale):",
+        "    frame = flower_frame(axis, spin=0.7)",
+        "    for k in range(17):              # inner -> outer",
+        "        q = k / 16.0; reach = scale * (0.35 + 0.65 * q)",
+        "        lean = math.radians(18 + 58 * q ** 1.15)",
+        "        s = np.linspace(0.25, 1.0, 26)[:, None]",
+        "        u = np.linspace(-1.0, 1.0, 19)[None, :]",
+        "        edge = 1.0 - 0.28 * np.abs(u) ** 2.6",
+        "        r = reach * s * edge * math.sin(lean)",
+        "        y = reach * s * edge * math.cos(lean)",
+        "        a = GOLDEN * k + 0.42 * u",
+        "        local = np.stack([r*np.cos(a), y, r*np.sin(a)], -1)",
+        "        tone = smoothstep(0.15, 1.0, s) * (0.7 + 0.3*q)",
+        "        pts.add(center + local @ frame,",
+        "                mix(ROSE_DARK, ROSE_LIGHT, tone), 0.35+0.4*q)",
+        "def build_lily(pts, center, axis, scale):",
+        "    frame = flower_frame(axis, spin=-0.4)",
+        "    for k in range(6):",
+        "        s = np.linspace(0, 1, 34)[:, None]",
+        "        u = np.linspace(-1, 1, 15)[None, :]",
+        "        w = scale * 0.30 * np.sin(math.pi*s) ** 0.7",
+        "        curl = 0.38 * smoothstep(0.55, 1.0, s) ** 2",
+        "        local = np.stack([scale*s + 0*u, w*u,",
+        "                    0.16*scale*np.sin(math.pi*s) - curl + 0*u], -1)",
+        "        local = rotate_z(local, k*math.tau/6) @ frame",
+        "        tone = 0.35 + 0.65*smoothstep(0.1, 0.95, s)",
+        "        pts.add(center + local,",
+        "                mix(LILY_WHITE, LILY_PINK, tone), 0.55+0.35*s)",
+        "    stamens(pts, center, frame, scale)",
+        "def build_wrapping(pts):",
+        "    a = np.linspace(0, math.tau, 220, endpoint=False)[None, :]",
+        "    q = np.linspace(0, 1, 90)[:, None]",
+        "    r = np.interp(q, [0, .55, 1], [0.18, 0.85, 1.55])",
+        "    y = np.interp(q, [0, .55, 1], [-2.05, -0.75, 0.35])",
+        "    fold = 1 + 0.045*np.sin(9*a + 2*q)",
+        "    pos = np.stack([r*fold*np.sin(a), y + 0*a,",
+        "                    r*fold*np.cos(a)], -1)",
+        "    tone = 0.62 + 0.22*smoothstep(0.35, 1.0, q)",
+        "    pts.add(pos, mix(PAPER_DARK, PAPER_LIGHT, tone), 0.3*q)",
+        "def render(pts):",
+        "    build_wrapping(pts); build_ribbon(pts)",
+        "    for c, ax in ROSE_CENTERS: build_rose(pts, c, ax, 0.52)",
+        "    for c, ax in LILY_CENTERS: build_lily(pts, c, ax, 0.78)",
+        "    return pts.sort_by_order()  # spread_order"
+      ];
+      const CODE = CODE_LINES.join("\n");
+      // jadual masa setiap aksara: ~56 aksara/s, jeda baris 140ms, def 380ms
+      const charTimes = [];
+      (() => {
+        let tm = 0.35;
+        for (let i = 0; i < CODE.length; i++) {
+          charTimes.push(tm);
+          tm += (1 / 56) * (0.85 + 0.3 * Math.abs(Math.sin(i * 12.9898)));
+          if (CODE[i] === "\n") tm += CODE.slice(i + 1, i + 5) === "def " ? 0.38 : 0.14;
+        }
+        charTimes.push(tm);
+      })();
+      const CODE_CYCLE = charTimes[charTimes.length - 1] + 3.4;   // pegang, kemudian ulang
+
+      const codeEl = document.getElementById("code");
+      const scrollEl = document.getElementById("code-scroll");
+      let codeStart = performance.now(), shownChars = -1, scrollTarget = 0;
+
+      const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      function highlight(line) {
+        return esc(line).replace(
+          /(#.*$)|\b(def|for|in|return|None|False|True|import)\b|(\b\d+(?:\.\d+)?\b|\.\d+\b)/g,
+          (m, com, kw) => com ? '<span class="tok-c">' + m + "</span>"
+                        : kw ? '<span class="tok-k">' + m + "</span>"
+                             : '<span class="tok-n">' + m + "</span>");
+      }
+      function typeCode(now) {
+        let target;
+        if (reduced) target = CODE.length;
+        else {
+          const el = ((now - codeStart) / 1000) % CODE_CYCLE;
+          target = 0;
+          while (target < CODE.length && charTimes[target] <= el) target++;
+        }
+        if (target !== shownChars) {
+          shownChars = target;
+          const lines = CODE.slice(0, target).split("\n");
+          let html = "";
+          for (let i = 0; i < lines.length; i++) {
+            const cur = i === lines.length - 1;
+            const dist = lines.length - 1 - i;
+            const op = reduced ? 1 : clamp(1 - dist * 0.075, 0.34, 1);
+            html += '<div class="line' + (cur ? " current" : "") + '" style="opacity:' + op.toFixed(2) + '">' +
+              '<span class="ln">' + (238 + i) + '</span>' +
+              '<span class="src">' + (highlight(lines[i]) || " ") +
+              (cur ? '<span class="cursor"></span>' : "") + "</span></div>";
+          }
+          codeEl.innerHTML = html;
+          scrollTarget = reduced ? 0 : Math.max(0, scrollEl.scrollHeight - scrollEl.clientHeight * 0.94);
+        }
+        scrollEl.scrollTop += (scrollTarget - scrollEl.scrollTop) * 0.12;
+      }
+
+      /* =====================================================================
+         RAKAM VIDEO — 9s potret 720x1280, bouquet + caption + code
+         ===================================================================== */
+      const toast = document.getElementById("toast");
+      let toastTimer = 0;
+      function showToast(msg, ms) {
+        toast.textContent = msg; toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), ms || 3600);
+      }
+      let recorder = null, recCanvas = null, recCtx = null, recEndsAt = 0;
+      const recordBtn = document.getElementById("record");
+      const recordLabel = document.getElementById("record-label");
+
+      function compositeFrame() {
+        const c = recCtx, RW = 720, RH = 1280;
+        c.fillStyle = "#000"; c.fillRect(0, 0, RW, RH);
+        // dedikasi romantik di atas, sama macam page
+        c.textAlign = "center";
+        c.fillStyle = "#c99bab";
+        c.font = "italic 500 30px 'Cormorant Garamond', Georgia, serif";
+        c.fillText("R e s e r v e d   f o r ,", RW / 2, 62);
+        c.fillStyle = "#f8c3d4";
+        c.shadowColor = "rgba(242,124,167,.55)"; c.shadowBlur = 22;
+        c.font = "76px 'Great Vibes', 'Brush Script MT', cursive";
+        const nameW = c.measureText("Nur Alia Atirah").width;
+        c.fillText("Nur Alia Atirah", RW / 2 - 30, 148);
+        c.shadowBlur = 0;
+        c.fillStyle = "#f27ca7";
+        c.font = "italic 600 38px 'Cormorant Garamond', Georgia, serif";
+        c.fillText("<3", RW / 2 - 30 + nameW / 2 + 38, 132);
+        c.strokeStyle = "#7c4359"; c.lineWidth = 1.5;
+        c.beginPath(); c.moveTo(RW / 2 - 130, 178); c.lineTo(RW / 2 - 18, 178);
+        c.moveTo(RW / 2 + 18, 178); c.lineTo(RW / 2 + 130, 178); c.stroke();
+        c.save(); c.translate(RW / 2, 178); c.rotate(Math.PI / 4);
+        c.fillStyle = "#d94f86"; c.fillRect(-4, -4, 8, 8); c.restore();
+        const top = 192, areaH = 608;
+        const s = Math.min(RW / W, areaH / H);
+        c.drawImage(canvas, (RW - W * s) / 2, top + (areaH - H * s) / 2, W * s, H * s);
+        c.textAlign = "left"; c.fillStyle = "#f2f2f2";
+        c.font = "650 25px -apple-system, 'Segoe UI', Roboto, sans-serif";
+        c.fillText("digital flowers that never wilt —", 30, 852);
+        c.fillText("built purely out of code", 30, 886);
+        const lines = CODE.slice(0, Math.max(0, shownChars)).split("\n");
+        const visible = lines.slice(-10);
+        const first = lines.length - visible.length;
+        c.font = "19px ui-monospace, Menlo, Consolas, monospace";
+        visible.forEach((line, i) => {
+          const y = 946 + i * 32;
+          const dist = visible.length - 1 - i;
+          c.globalAlpha = clamp(1 - dist * 0.09, 0.35, 1);
+          c.fillStyle = "#3a3a3a"; c.textAlign = "right";
+          c.fillText(String(238 + first + i), 76, y);
+          c.textAlign = "left";
+          let x = 96;
+          const parts = line.split(/(#.*$|\bdef\b|\bfor\b|\bin\b|\breturn\b|\bNone\b|\bFalse\b)/);
+          for (const part of parts) {
+            if (!part) continue;
+            c.fillStyle = part[0] === "#" ? "#666" : /^(def|for|in|return|None|False)$/.test(part) ? "#e07b39" : "#cfcfcf";
+            c.fillText(part, x, y);
+            x += c.measureText(part).width;
+          }
+          if (i === visible.length - 1) { c.fillStyle = "#fff"; c.fillRect(x + 3, y - 16, 10, 20); }
+        });
+        c.globalAlpha = 1;
+      }
+
+      function restart() {
+        startAt = performance.now(); codeStart = performance.now();
+        shownChars = -1; trail.length = 0;
+        targetYaw = 0; targetPitch = 0; userZoom = 1; manual = false;
+      }
+      document.getElementById("replay").addEventListener("click", restart);
+
+      recordBtn.addEventListener("click", () => {
+        if (recorder) return;
+        if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
+          showToast("Browser ni tak sokong rakaman canvas. Cuba Chrome atau Safari terkini."); return;
+        }
+        const mimes = ["video/mp4", "video/webm;codecs=vp9", "video/webm"];
+        const mime = mimes.find((m) => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } });
+        if (!mime) { showToast("Tiada format video yang disokong dalam browser ni."); return; }
+        restart();
+        recCanvas = document.createElement("canvas");
+        recCanvas.width = 720; recCanvas.height = 1280;
+        recCtx = recCanvas.getContext("2d");
+        compositeFrame();
+        const chunks = [];
+        recorder = new MediaRecorder(recCanvas.captureStream(30), { mimeType: mime, videoBitsPerSecond: 8000000 });
+        recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+        recorder.onstop = () => {
+          const ext = mime.indexOf("mp4") >= 0 ? "mp4" : "webm";
+          const url = URL.createObjectURL(new Blob(chunks, { type: mime }));
+          const a = document.createElement("a");
+          a.href = url; a.download = "bouquet-dari-code." + ext;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 8000);
+          recorder = null; recCanvas = null; recCtx = null;
+          recordBtn.classList.remove("recording"); recordBtn.disabled = false;
+          recordLabel.textContent = "Rakam video";
+          showToast("Video siap — dah dimuat turun.");
+        };
+        recorder.start(250);
+        recEndsAt = performance.now() + 9000;
+        recordBtn.classList.add("recording"); recordBtn.disabled = true;
+        showToast("Merakam 9 saat dari mula…", 2600);
+      });
+
+      /* ---------- gelung utama: jeda bila tersembunyi, tiada lompatan ---------- */
+      let hiddenAt = 0, rafId = 0;
+      function frame(now) {
+        draw(now); typeCode(now);
+        if (recorder && recCtx) {
+          compositeFrame();
+          recordLabel.textContent = "Merakam… " + Math.max(0, Math.ceil((recEndsAt - now) / 1000)) + "s";
+          if (now >= recEndsAt && recorder.state === "recording") recorder.stop();
+        }
+        rafId = requestAnimationFrame(frame);
+      }
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) { hiddenAt = performance.now(); cancelAnimationFrame(rafId); }
+        else {
+          const gap = performance.now() - hiddenAt;
+          startAt += gap; codeStart += gap; if (recEndsAt) recEndsAt += gap;
+          rafId = requestAnimationFrame(frame);
+        }
+      });
+      rafId = requestAnimationFrame(frame);
+    </script>
+  </body>
+</html>
